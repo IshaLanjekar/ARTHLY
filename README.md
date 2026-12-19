@@ -25,7 +25,8 @@ Arthly is a full-stack personal finance platform for tracking income and expense
 | Layer | Technologies |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, React Router 7, Tailwind CSS v4, Chart.js, Lucide React |
-| Backend | Node.js, Express 4, TypeScript (`tsx` in dev, `node server.ts` in prod) |
+| Backend | Node.js, Express 4, TypeScript (`tsx` in dev, `api/index.ts` Vercel Serverless Function in prod) |
+| Hosting | Unified **Vercel** deployment (static `dist/` SPA + `/api/*` serverless function) |
 | Auth & Database | Firebase Authentication (ID tokens), Cloud Firestore (`firestore.rules` + `firebase-blueprint.json`) |
 | Testing & QA | Node built-in test runner (`node:test` + `tsx`), `@firebase/eslint-plugin-security-rules`, TypeScript (`tsc --noEmit`), `bun audit` |
 
@@ -34,18 +35,20 @@ Arthly is a full-stack personal finance platform for tracking income and expense
 ## Project Structure
 
 ```text
-├── server.ts                        # Express entry point (API + Vite middleware / static dist)
+├── api/
+│   └── index.ts                     # Vercel Serverless Function entrypoint for all /api/* routes
+├── server.ts                        # Local dev/Node Express entry point (mounts shared src/app.ts)
 ├── firestore.rules                  # Hardened per-user Cloud Firestore security rules
 ├── firebase-blueprint.json          # Schema definitions and collection mappings
 ├── firebase-applet-config.json      # Public Firebase Web SDK configuration
-├── vercel.json                      # Optional Vercel frontend deployment config
-├── render.yaml                      # Optional Render backend deployment blueprint
+├── vercel.json                      # Vercel build, /api/* serverless rewrites, SPA fallback & headers
 ├── .env.example                     # Environment variable template (no secrets)
 ├── docs/
 │   ├── API.md                       # Complete REST API documentation
-│   ├── DEPLOYMENT_CHECKLIST.md      # Pre-deploy, deploy, QA journey & maintenance runbook
+│   ├── DEPLOYMENT_CHECKLIST.md      # Vercel deploy, QA journey & maintenance runbook
 │   └── arthly.postman_collection.json # Importable Postman v2.1 API collection
 └── src/
+    ├── app.ts                       # Shared Express API factory used by server.ts and api/index.ts
     ├── App.tsx                      # React Router routes & providers
     ├── context/                     # Auth, Finance, Notifications, Preferences contexts
     ├── lib/                         # Firebase Web SDK & Admin token verifier
@@ -135,10 +138,18 @@ bun audit
 
 ---
 
-## Deployment
+## Deployment (Vercel Only — Frontend + Backend)
 
-Arthly supports two deployment modes:
-1. **Single-Service (Recommended / AI Studio / Render):** Build `dist/` via `npm run build` and run `npm start` (`NODE_ENV=production node server.ts`), serving both the React SPA and `/api/*` from the same origin.
-2. **Split-Origin (Vercel Frontend + Render Backend):** Deploy the frontend with `vercel.json` (set `VITE_API_BASE_URL`) and the Express API with `render.yaml` (set `CORS_ORIGINS`).
+Arthly deploys as a **single unified Vercel project** serving both the React SPA (`dist/`) and all `/api/*` endpoints via the serverless function at `api/index.ts` (backed by Firebase Authentication and Cloud Firestore):
 
-See [`docs/DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md) for the full deployment steps, 11-step user journey checklist, and ongoing maintenance runbook.
+1. Import the GitHub repository into Vercel.
+2. Vercel automatically detects `vercel.json`:
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - **API Routes:** `/api` and `/api/(.*)` rewrite to `/api/index`
+   - **SPA Fallback:** All other routes rewrite to `/index.html`
+3. Set `NODE_ENV=production` in Vercel Project Settings (leave `CORS_ORIGINS` and `VITE_API_BASE_URL` unset for same-origin hosting).
+4. Add your production Vercel domain (`<your-app>.vercel.app`) to **Firebase Console → Authentication → Settings → Authorized domains**.
+5. Deploy `firestore.rules` to your Firebase project.
+
+See [`docs/DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md) for the full deployment checklist, 11-step user journey QA, and ongoing maintenance runbook.

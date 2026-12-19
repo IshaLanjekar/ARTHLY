@@ -222,13 +222,19 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify(tx),
     });
-    const payload = (await response.json()) as {
+    const text = await response.text();
+    let payload: {
       valid?: boolean;
       error?: string;
       transaction?: TransactionWriteInput;
-    };
+    } = {};
+    try {
+      payload = text ? JSON.parse(text) : {};
+    } catch {
+      // JSON parse fallback
+    }
     if (!response.ok || !payload.valid || !payload.transaction) {
-      throw new Error(payload.error ?? 'Transaction validation failed.');
+      throw new Error(payload.error ?? (text ? text : `Transaction validation failed (status ${response.status}).`));
     }
     return payload.transaction;
   };
@@ -246,7 +252,8 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
       method: 'POST',
       body: JSON.stringify(budget),
     });
-    const payload = (await response.json()) as {
+    const text = await response.text();
+    let payload: {
       valid?: boolean;
       error?: string;
       budget?: {
@@ -256,9 +263,14 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
         monthKey: string;
         period: string;
       };
-    };
+    } = {};
+    try {
+      payload = text ? JSON.parse(text) : {};
+    } catch {
+      // JSON parse fallback
+    }
     if (!response.ok || !payload.valid || !payload.budget) {
-      throw new Error(payload.error ?? 'Budget validation failed.');
+      throw new Error(payload.error ?? (text ? text : `Budget validation failed (status ${response.status}).`));
     }
     return payload.budget;
   };
