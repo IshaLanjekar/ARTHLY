@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Arthly Personal Finance API",
+    "description": "Postman v2.1 collection for Arthly API endpoints. Set {{baseUrl}} and {{idToken}} (Firebase ID token) before running protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "idToken", "value": "REPLACE_WITH_FIREBASE_ID_TOKEN" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{idToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health & Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "Current User (/api/auth/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "List Transactions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/transactions?type=all&sortBy=date-desc"
+          }
+        },
+        {
+          "name": "Create Transaction",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Monthly Salary\",\n  \"amount\": 5000,\n  \"type\": \"income\",\n  \"category\": \"Salary\",\n  \"date\": \"2026-12-01\",\n  \"paymentMethod\": \"Bank Transfer\",\n  \"description\": \"Payroll deposit\"\n}"
+            },
+            "url": "{{baseUrl}}/api/transactions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Budgets",
+      "item": [
+        {
+          "name": "List Budgets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/budgets"
+          }
+        },
+        {
+          "name": "Create Monthly Budget",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"monthly\",\n  \"category\": \"Monthly Budget\",\n  \"limit\": 2500,\n  \"monthKey\": \"2026-12\"\n}"
+            },
+            "url": "{{baseUrl}}/api/budgets"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Savings Goals",
+      "item": [
+        {
+          "name": "List Savings Goals",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/goals"
+          }
+        },
+        {
+          "name": "Create Savings Goal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Emergency Fund\",\n  \"targetAmount\": 10000,\n  \"currentAmount\": 1500,\n  \"targetDate\": \"2027-12-31\",\n  \"description\": \"Six-month reserve\"\n}"
+            },
+            "url": "{{baseUrl}}/api/goals"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get Analytics Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analytics/report?preset=current-month"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/notifications"
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile & Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/settings"
+          }
+        },
+        {
+          "name": "Update Preferences",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currency\": \"USD\",\n  \"theme\": \"dark\",\n  \"budgetAlertThreshold\": 80\n}"
+            },
+            "url": "{{baseUrl}}/api/settings/preferences"
+          }
+        }
+      ]
+    },
+    {
+      "name": "History & Exports",
+      "item": [
+        {
+          "name": "Get Financial History",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/exports/history?preset=all"
+          }
+        },
+        {
+          "name": "Download Transactions CSV",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/exports/csv?preset=current-month&reportType=transactions"
+          }
+        }
+      ]
+    }
+  ]
+}

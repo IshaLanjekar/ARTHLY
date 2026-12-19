@@ -1,0 +1,6 @@
+{
+  "name": "Arthly",
+  "description": "Modern personal finance management platform for tracking income, expenses, budgets, and savings goals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

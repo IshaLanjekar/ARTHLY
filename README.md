@@ -1,11 +1,144 @@
-<div align="center">
+# Arthly — Personal Finance Management Platform
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Arthly is a full-stack personal finance platform for tracking income and expenses, managing monthly and category budgets, funding savings goals, analyzing financial trends, receiving proactive reminders, customizing preferences, and exporting financial history safely.
 
-  <h1>Built with AI Studio</h2>
+> **Architecture Note:** This implementation uses **React 19 + Vite + Express + TypeScript** backed by **Firebase Authentication** and **Cloud Firestore** (enforced by hardened `firestore.rules`). All API routes verify Firebase ID tokens and query data strictly scoped to the signed-in user's UID.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+---
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Features
 
-</div>
+- **Authentication & Account Security** — Email/password registration, Google sign-in, email verification gating, protected routes, persistent sessions, password change, email update verification, and confirmed account deletion.
+- **Financial Dashboard** — Summary cards (total income, expenses, available balance, total savings), Chart.js visualizations (income vs. expenses, monthly spending, category breakdown), recent transactions, budget status, and a daily rotating motivational financial quote.
+- **Income & Expense Management** — Full CRUD with server-side validation, search, category/type/date-range filters, and sorting by date or amount.
+- **Budget Management** — Monthly spending cap and category-wise limits, progress bars, 80% warning and exceeded alerts, top spending categories, and historical month views.
+- **Savings Goals** — Goal creation, editing, target dates, completion tracking, contribution history ledger, and portfolio progress summary.
+- **Analytics & Reports** — Period filters (current month, previous month, current year, custom range), month-over-month comparison, Chart.js spending & savings trends, category share analysis, and 12-month yearly breakdown.
+- **Notifications & Reminders** — Duplicate-free budget alerts, savings goal milestones, monthly financial reminders, unread badge count, mark read / mark all read, and delete actions.
+- **Profile & Settings** — Profile updates, preferred currency (`USD`, `EUR`, `GBP`, `INR`, `CAD`, `AUD`, `JPY`), Light & Dark mode persistence, notification toggles, password change, logout, and confirmed account deletion.
+- **History & Exports** — Historical transaction explorer with month/year, type, category, and search filters; downloadable UTF-8 CSV exports for transactions and all 4 financial summary reports; spreadsheet formula neutralization; and print-to-PDF layout.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, React Router 7, Tailwind CSS v4, Chart.js, Lucide React |
+| Backend | Node.js, Express 4, TypeScript (`tsx` in dev, `node server.ts` in prod) |
+| Auth & Database | Firebase Authentication (ID tokens), Cloud Firestore (`firestore.rules` + `firebase-blueprint.json`) |
+| Testing & QA | Node built-in test runner (`node:test` + `tsx`), `@firebase/eslint-plugin-security-rules`, TypeScript (`tsc --noEmit`), `bun audit` |
+
+---
+
+## Project Structure
+
+```text
+├── server.ts                        # Express entry point (API + Vite middleware / static dist)
+├── firestore.rules                  # Hardened per-user Cloud Firestore security rules
+├── firebase-blueprint.json          # Schema definitions and collection mappings
+├── firebase-applet-config.json      # Public Firebase Web SDK configuration
+├── vercel.json                      # Optional Vercel frontend deployment config
+├── render.yaml                      # Optional Render backend deployment blueprint
+├── .env.example                     # Environment variable template (no secrets)
+├── docs/
+│   ├── API.md                       # Complete REST API documentation
+│   ├── DEPLOYMENT_CHECKLIST.md      # Pre-deploy, deploy, QA journey & maintenance runbook
+│   └── arthly.postman_collection.json # Importable Postman v2.1 API collection
+└── src/
+    ├── App.tsx                      # React Router routes & providers
+    ├── context/                     # Auth, Finance, Notifications, Preferences contexts
+    ├── lib/                         # Firebase Web SDK & Admin token verifier
+    ├── middleware/                  # Express Bearer token verification (requireAuth)
+    ├── routes/                      # Modular API routers + HTTP integration tests
+    ├── utils/                       # Validation, calculations, CSV security + unit tests
+    ├── components/                  # Layout, modals, charts, dashboard, analytics, UI
+    └── pages/                       # Overview, Transactions, Budgets, Goals, Analytics, History, Notifications, Settings, Auth
+```
+
+---
+
+## Getting Started Locally
+
+### Prerequisites
+- Node.js 22+
+- A Firebase project with Authentication (Email/Password and/or Google) and Cloud Firestore enabled.
+
+### Installation
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment variables
+cp .env.example .env
+
+# 3. Start the development server (runs Express + Vite middleware on port 3000)
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser.
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and fill in values as needed. **Never commit `.env` files, service account keys, or private credentials.**
+
+| Variable | Side | Required | Description |
+|---|---|---|---|
+| `APP_URL` | Server | Optional | Public URL where the app is hosted |
+| `PORT` | Server | Optional | Express listening port (default: `3000`) |
+| `NODE_ENV` | Server | Prod | Set to `production` to serve built `dist/` and enable HSTS |
+| `CORS_ORIGINS` | Server | Split-origin | Comma-separated exact frontend origins allowed to call `/api/*` (never `*`) |
+| `VITE_API_BASE_URL` | Client | Split-origin | Public backend URL when hosting frontend separately (leave blank for same-origin) |
+| `GEMINI_API_KEY` | Server | Optional | Reserved for optional AI Studio runtime features |
+
+---
+
+## Testing & Verification Commands
+
+```bash
+# Run all unit and HTTP API integration tests
+npx tsx --test src/utils/*.test.ts src/routes/*.test.ts
+
+# TypeScript static type check
+npm run lint
+
+# Lint Firestore security rules
+npx eslint firestore.rules
+
+# Production frontend bundle build
+npm run build
+
+# Dependency security audit (with bun.lock)
+bun audit
+```
+
+---
+
+## API & Postman Documentation
+
+- Full endpoint documentation: [`docs/API.md`](docs/API.md)
+- Postman collection (v2.1): [`docs/arthly.postman_collection.json`](docs/arthly.postman_collection.json)
+- Production deployment & maintenance checklist: [`docs/DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md)
+
+---
+
+## Security Safeguards
+
+- **Token Verification & Isolation:** Every protected API endpoint verifies Firebase ID tokens server-side and restricts queries to `userId == req.user.uid`.
+- **Database Rules:** `firestore.rules` enforces default-deny, strict schema validation, owner-only access, email verification for mutations, and immutable ownership/timestamp fields.
+- **Input & Error Safety:** All payloads, date ranges, document IDs, and query filters are validated server-side; malformed JSON and unexpected errors return safe JSON messages without stack traces.
+- **CSV Export Protection:** Text cells are neutralized against spreadsheet formula injection (`=`, `+`, `-`, `@`, tab, carriage return, or leading spaces before them), properly quoted, and served with `nosniff` and `no-store`.
+- **HTTP Headers & CORS:** `X-Powered-By` is disabled, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and production HSTS are set, and cross-origin access uses an explicit origin allowlist (never `*`).
+
+---
+
+## Deployment
+
+Arthly supports two deployment modes:
+1. **Single-Service (Recommended / AI Studio / Render):** Build `dist/` via `npm run build` and run `npm start` (`NODE_ENV=production node server.ts`), serving both the React SPA and `/api/*` from the same origin.
+2. **Split-Origin (Vercel Frontend + Render Backend):** Deploy the frontend with `vercel.json` (set `VITE_API_BASE_URL`) and the Express API with `render.yaml` (set `CORS_ORIGINS`).
+
+See [`docs/DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md) for the full deployment steps, 11-step user journey checklist, and ongoing maintenance runbook.

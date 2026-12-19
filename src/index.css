@@ -1,0 +1,69 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "./styles/tokens.css";
+
+@theme {
+  --color-midnight: #15232D;
+  --color-midnight-hover: #1E3240;
+  --color-sage: #C5E3D2;
+  --color-sage-soft: #EEF7F2;
+  --color-sage-ink: #164A31;
+  --color-ivory: #F5F5F0;
+  --color-ivory-muted: #ECECE5;
+  --color-gold: #D6B77A;
+  --color-gold-soft: #FAF4E6;
+  --color-gold-ink: #6D4F18;
+  --color-ink: #15232D;
+  --color-ink-secondary: #1E293B;
+  --color-ink-muted: #334155;
+  --color-hairline: #E2E3DC;
+
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: subpixel-antialiased;
+    -moz-osx-font-smoothing: auto;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    color-scheme: light;
+  }
+
+  html.dark,
+  html.dark body {
+    color-scheme: dark;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

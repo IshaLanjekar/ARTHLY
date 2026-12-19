@@ -1,0 +1,335 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'name',
+          'email',
+          'currency',
+          'theme',
+          'budgetAlertThreshold',
+          'savingsRateTarget',
+          'monthStartDay',
+          'inAppNotifications',
+          'budgetAlertsEnabled',
+          'categoryAlertsEnabled',
+          'goalAlertsEnabled',
+          'monthlyRemindersEnabled',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 80
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && (!('currency' in data) || (data.currency is string && data.currency in ['USD', 'EUR', 'GBP', 'INR', 'CAD', 'AUD', 'JPY']))
+        && (!('theme' in data) || (data.theme is string && data.theme in ['light', 'dark']))
+        && (!('budgetAlertThreshold' in data) || (data.budgetAlertThreshold is number && data.budgetAlertThreshold >= 50 && data.budgetAlertThreshold <= 95))
+        && (!('savingsRateTarget' in data) || (data.savingsRateTarget is number && data.savingsRateTarget >= 0 && data.savingsRateTarget <= 90))
+        && (!('monthStartDay' in data) || (data.monthStartDay is number && data.monthStartDay >= 1 && data.monthStartDay <= 28))
+        && (!('inAppNotifications' in data) || data.inAppNotifications is bool)
+        && (!('budgetAlertsEnabled' in data) || data.budgetAlertsEnabled is bool)
+        && (!('categoryAlertsEnabled' in data) || data.categoryAlertsEnabled is bool)
+        && (!('goalAlertsEnabled' in data) || data.goalAlertsEnabled is bool)
+        && (!('monthlyRemindersEnabled' in data) || data.monthlyRemindersEnabled is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['userId', 'title', 'amount', 'type', 'category', 'date', 'paymentMethod', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'amount', 'type', 'category', 'date', 'paymentMethod', 'description', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 120
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 100000000
+        && data.type in ['income', 'expense']
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 60
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.paymentMethod is string
+        && data.paymentMethod.size() >= 1
+        && data.paymentMethod.size() <= 80
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBudget(data) {
+      return data.keys().hasAll(['userId', 'kind', 'category', 'limit', 'monthKey', 'period', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'kind', 'category', 'limit', 'monthKey', 'period', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.kind is string
+        && data.kind in ['monthly', 'category']
+        && data.category is string
+        && data.category.size() >= 1
+        && data.category.size() <= 60
+        && data.limit is number
+        && data.limit > 0
+        && data.limit <= 100000000
+        && data.monthKey is string
+        && data.monthKey.size() == 7
+        && data.monthKey.matches('^\\d{4}-(0[1-9]|1[0-2])$')
+        && data.period is string
+        && data.period.size() >= 3
+        && data.period.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGoal(data) {
+      return data.keys().hasAll(['userId', 'name', 'targetAmount', 'currentAmount', 'targetDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'name', 'targetAmount', 'currentAmount', 'targetDate', 'description', 'status', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.name is string
+        && data.name.size() >= 2
+        && data.name.size() <= 100
+        && data.targetAmount is number
+        && data.targetAmount > 0
+        && data.targetAmount <= 100000000
+        && data.currentAmount is number
+        && data.currentAmount >= 0
+        && data.currentAmount <= 100000000
+        && data.targetDate is string
+        && data.targetDate.size() == 10
+        && data.targetDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (!('description' in data) || (data.description is string && data.description.size() <= 500))
+        && (!('status' in data) || (data.status is string && data.status in ['active', 'completed']))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGoalContribution(data) {
+      return data.keys().hasAll(['userId', 'goalId', 'amount', 'date', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'goalId', 'amount', 'date', 'note', 'createdAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.goalId is string
+        && isValidId(data.goalId)
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 100000000
+        && data.date is string
+        && data.date.size() == 10
+        && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && (!('note' in data) || (data.note is string && data.note.size() <= 200))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['userId', 'title', 'message', 'type', 'category', 'eventKey', 'isRead', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'title', 'message', 'type', 'category', 'eventKey', 'isRead', 'createdAt', 'updatedAt'])
+        && data.userId is string
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 120
+        && data.message is string
+        && data.message.size() >= 2
+        && data.message.size() <= 400
+        && data.type is string
+        && data.type in [
+          'budget_monthly_80',
+          'budget_category_near',
+          'budget_monthly_exceeded',
+          'goal_progress',
+          'goal_completed',
+          'goal_target_approaching',
+          'reminder_monthly_summary',
+          'reminder_review_spending',
+          'reminder_update_goals',
+          'system'
+        ]
+        && data.category is string
+        && data.category in ['budget', 'savings', 'reminder']
+        && data.eventKey is string
+        && data.eventKey.size() >= 2
+        && data.eventKey.size() <= 140
+        && data.isRead is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'email',
+          'currency',
+          'theme',
+          'budgetAlertThreshold',
+          'savingsRateTarget',
+          'monthStartDay',
+          'inAppNotifications',
+          'budgetAlertsEnabled',
+          'categoryAlertsEnabled',
+          'goalAlertsEnabled',
+          'monthlyRemindersEnabled',
+          'updatedAt'
+        ])
+        && incoming().uid == existing().uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn() && isValidId(transactionId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(transactionId)
+        && isValidTransaction(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(transactionId)
+        && existing().userId == request.auth.uid
+        && isValidTransaction(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'amount', 'type', 'category', 'date', 'paymentMethod', 'description', 'account', 'updatedAt'])
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isVerifiedUser() && isValidId(transactionId) && existing().userId == request.auth.uid;
+    }
+
+    match /budgets/{budgetId} {
+      allow get: if isSignedIn() && isValidId(budgetId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(budgetId)
+        && isValidBudget(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(budgetId)
+        && existing().userId == request.auth.uid
+        && isValidBudget(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['limit', 'kind', 'monthKey', 'period', 'updatedAt'])
+        && incoming().userId == existing().userId
+        && incoming().category == existing().category
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isVerifiedUser() && isValidId(budgetId) && existing().userId == request.auth.uid;
+    }
+
+    match /goals/{goalId} {
+      allow get: if isSignedIn() && isValidId(goalId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(goalId)
+        && isValidGoal(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(goalId)
+        && existing().userId == request.auth.uid
+        && isValidGoal(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'currentAmount', 'targetAmount', 'targetDate', 'description', 'status', 'updatedAt'])
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isVerifiedUser() && isValidId(goalId) && existing().userId == request.auth.uid;
+    }
+
+    match /goalContributions/{contributionId} {
+      allow get: if isSignedIn() && isValidId(contributionId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(contributionId)
+        && isValidGoalContribution(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/goals/$(incoming().goalId))
+        && get(/databases/$(database)/documents/goals/$(incoming().goalId)).data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(contributionId) && existing().userId == request.auth.uid;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(notificationId)
+        && existing().userId == request.auth.uid
+        && isValidNotification(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead', 'updatedAt'])
+        && incoming().userId == existing().userId
+        && incoming().title == existing().title
+        && incoming().message == existing().message
+        && incoming().type == existing().type
+        && incoming().category == existing().category
+        && incoming().eventKey == existing().eventKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isVerifiedUser() && isValidId(notificationId) && existing().userId == request.auth.uid;
+    }
+  }
+}
