@@ -6,7 +6,7 @@ import type {
   SavingsGoal,
   Transaction,
   UserPreferences,
-} from '../types/finance';
+} from '../types/finance.ts';
 import {
   buildCategoryExpenseBreakdown,
   calculateGoalProgress,
@@ -15,8 +15,8 @@ import {
   formatMonthPeriodLabel,
   getCurrentMonthKey,
   getMonthlyExpenses,
-} from './finance';
-import { normalizeUserPreferences } from './preferences';
+} from './finance.ts';
+import { normalizeUserPreferences } from './preferences.ts';
 
 export const NOTIFICATION_TYPES: readonly NotificationType[] = [
   'budget_monthly_80',

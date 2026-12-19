@@ -1,9 +1,9 @@
-import type { SupportedCurrency, ThemeMode, UserPreferences } from '../types/finance';
+import type { SupportedCurrency, ThemeMode, UserPreferences } from '../types/finance.ts';
 import {
   validateDisplayName,
   validateEmail,
   validatePasswordForRegistration,
-} from './authValidation';
+} from './authValidation.ts';
 
 export interface CurrencyMeta {
   code: SupportedCurrency;

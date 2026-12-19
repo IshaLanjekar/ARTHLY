@@ -1,6 +1,6 @@
-import { EXPENSE_CATEGORIES } from '../data/seedData';
-import type { Transaction } from '../types/finance';
-import { formatMonthPeriodLabel, roundCurrency } from './finance';
+import { EXPENSE_CATEGORIES } from '../data/financeConstants.ts';
+import type { Transaction } from '../types/finance.ts';
+import { formatMonthPeriodLabel, roundCurrency } from './finance.ts';
 
 export type AnalyticsFilterPreset =
   | 'current-month'

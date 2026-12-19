@@ -1,4 +1,4 @@
-import type { SavingsGoal, SupportedCurrency, Transaction, TransactionType } from '../types/finance';
+import type { SavingsGoal, SupportedCurrency, Transaction, TransactionType } from '../types/finance.ts';
 import {
   buildYearlyReport,
   computeCategorySpending,
@@ -9,7 +9,7 @@ import {
   type AnalyticsCategoryItem,
   type AnalyticsPeriodSummary,
   type YearlyFinancialReport,
-} from './analytics';
+} from './analytics.ts';
 import {
   calculateGoalProgress,
   calculateGoalsSummary,
@@ -17,7 +17,7 @@ import {
   getTransactionTitle,
   roundCurrency,
   type GoalsSummary,
-} from './finance';
+} from './finance.ts';
 
 export type ExportDatePreset =
   | 'current-month'

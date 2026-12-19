@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { Router, type NextFunction, type RequestHandler, type Response } from 'express';
 import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
-import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from '../data/seedData.ts';
+import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS } from '../data/financeConstants.ts';
 import { requireAuth, type AuthRequest } from '../middleware/auth.ts';
 import type { Transaction, TransactionSortOption, TransactionType } from '../types/finance.ts';
 import {

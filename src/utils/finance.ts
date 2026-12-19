@@ -1,4 +1,4 @@
-import { MONTHLY_BUDGET_CATEGORY } from '../data/seedData';
+import { MONTHLY_BUDGET_CATEGORY } from '../data/financeConstants.ts';
 import type {
   Budget,
   BudgetKind,
@@ -11,7 +11,7 @@ import type {
   TransactionFormInput,
   TransactionType,
   ValidationResult,
-} from '../types/finance';
+} from '../types/finance.ts';
 
 const MONTH_NAMES = [
   'january',
